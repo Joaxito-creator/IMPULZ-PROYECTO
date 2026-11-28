@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
@@ -14,17 +15,20 @@ const CATEGORIES = ['Alimentos', 'Artesanias', 'Ropa', 'Agricola', 'Servicios', 
 
 const PORT = process.env.PORT || 3000;
 
-// Imagenes en memoria: se guardan como datos en SQLite para no depender del disco efimero de Railway.
-const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024 }, fileFilter: (req, file, cb) => {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) return cb(new Error('Solo se permiten imagenes JPG, PNG o WEBP.'));
-  cb(null, true);
-} });
+const imageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
+      return cb(new Error('Solo se permiten imagenes JPG, PNG o WEBP.'));
+    }
+    cb(null, true);
+  }
+});
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-const isProd = process.env.NODE_ENV === 'production';
-if (isProd) app.set('trust proxy', 1); // detras del proxy HTTPS del hosting
 
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
