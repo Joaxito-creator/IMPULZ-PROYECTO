@@ -11,7 +11,13 @@ const { Server } = require('socket.io');
 const db = require('./db');
 
 const CATEGORIES = ['Alimentos', 'Artesanias', 'Ropa', 'Agricola', 'Servicios', 'Otros'];
+
 const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`IMPULZ funcionando en el puerto ${PORT}`);
+});
+
 
 // Imagenes en memoria: se guardan como datos en SQLite para no depender del disco efimero de Railway.
 const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024 }, fileFilter: (req, file, cb) => {
